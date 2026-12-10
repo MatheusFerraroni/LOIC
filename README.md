@@ -1,44 +1,24 @@
-# Authorized HTTP Burst Tester
+# HTTP response and latency viewer
 
-Tkinter GUI for sending authorized HTTP burst traffic to systems you own or have explicit permission to test.
+This Python desktop application uses Tkinter to inspect HTTP responses and summarize an authorized test. The default address is a local health endpoint. Use it only on systems you own or have explicit permission to test. Even a short run can interrupt a shared service.
 
-The default target is `http://127.0.0.1:8000/health`. The recommended mode is `Read response`, which keeps each request valid while still scheduling requests concurrently.
+## Reading a report
 
-## Features
+Start with the response preview to check the status and content. The aggregate view groups HTTP status codes by family and counts request errors separately. Median, p95 and p99 latency help distinguish a slow tail from a change in typical response time.
 
-- `Single Request` / `Check Target` for one request with full response preview.
-- Request modes: `Read response`, `Headers only`, and `Write and close`.
-- Configurable total requests, interval, max concurrency, ramp-up, connect timeout, and read timeout.
-- Custom headers in `Name: value` format and optional POST body.
-- Status family counters, error counters, and latency min/avg/max/p95/p99.
-- `Stop` leaves active requests running; `Abort` cancels active requests.
-- JSON and CSV report export after a run.
+The response mode matters when comparing reports. Reading a complete body measures different work from reading headers or closing the connection after writing. Record the mode alongside each CSV or JSON export. Remove sensitive headers and response data before sharing results.
 
-## Setup
+**Stop** prevents new work while active requests finish. **Abort** also cancels active work.
 
-This project targets Python 3.12 with Tk support.
+## Local development
 
-```bash
-UV_CACHE_DIR=.uv-cache uv python install 3.12 --install-dir .uv-python
-UV_CACHE_DIR=.uv-cache uv venv --python .uv-python/cpython-3.12.13-macos-aarch64-none/bin/python3.12
-UV_CACHE_DIR=.uv-cache uv sync
-UV_CACHE_DIR=.uv-cache uv run python -c "import tkinter; print(tkinter.TkVersion)"
-UV_CACHE_DIR=.uv-cache uv run loic-gui
+The [package](pyproject.toml) targets Python 3.12 with Tk support. With `uv` installed, check Tk, run the tests and open the interface from the project root.
+
+```sh
+uv sync
+uv run python -c "import tkinter; print(tkinter.TkVersion)"
+uv run python -m unittest discover -s tests
+uv run loic-gui
 ```
 
-If you already have a Python 3.12 build with Tk enabled, this shorter setup also works:
-
-```bash
-UV_CACHE_DIR=.uv-cache uv venv --python 3.12
-UV_CACHE_DIR=.uv-cache uv sync
-UV_CACHE_DIR=.uv-cache uv run python -c "import tkinter; print(tkinter.TkVersion)"
-UV_CACHE_DIR=.uv-cache uv run loic-gui
-```
-
-On this machine, the discovered `pyenv` Python 3.12 builds exist but are missing `_tkinter`. The `uv python install` flow above installed a local Python 3.12.13 that reports Tk `9.0`.
-
-## Tests
-
-```bash
-UV_CACHE_DIR=.uv-cache uv run python -m unittest discover -s tests
-```
+If the import fails, select a Python 3.12 build that includes Tk. The [tests](tests) cover request construction and the engine.
